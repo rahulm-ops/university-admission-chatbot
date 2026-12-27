@@ -7,29 +7,44 @@ app = Flask(__name__)
 def home():
     return render_template("index.html")
 
+
 @app.route("/chat", methods=["POST"])
 def chat():
-    user_message = request.json["message"].lower()
+    user_message = request.json["message"].lower().strip()
 
-    if "course" in user_message:
-        reply = "We offer BCA, BSc, BCom, BA and MBA courses."
-
-    elif "fee" in user_message:
-        reply = "Course fees vary depending on the program. Please contact the university admission office."
-
-    elif "eligibility" in user_message:
-        reply = "Eligibility depends on the selected course. Students should have completed 12th standard for undergraduate courses."
-
-    elif "admission" in user_message:
-        reply = "Admissions are open! Please check the university admission portal for application details."
-
-    elif "hello" in user_message or "hi" in user_message:
+    if any(word in user_message for word in ["hello", "hi", "hey"]):
         reply = "Hello! Welcome to University Admission Chatbot. How can I help you?"
 
+    elif "department" in user_message:
+        reply = (
+            "Our university has departments such as Computer Applications, "
+            "Computer Science, Commerce, Mathematics, English and Business Administration. "
+            "Please check the official university website for confirmed departments."
+        )
+
+    elif "course" in user_message:
+        reply = "We offer courses such as BCA, BSc, BCom, BA and MBA. Please check the official university website for available programs."
+
+    elif "fee" in user_message or "fees" in user_message:
+        reply = "Course fees vary depending on the program. Please contact the university admission office for exact fee details."
+
+    elif "eligibility" in user_message or "qualification" in user_message:
+        reply = "For undergraduate courses, students generally need to complete 12th standard. Eligibility may vary by course."
+
+    elif "admission" in user_message:
+        reply = "Admissions are based on the university's admission process. Please check the official admission portal for application details."
+
+    elif "contact" in user_message or "phone" in user_message:
+        reply = "Please visit the university's official website to find the admission office contact details."
+
+    elif "thank" in user_message:
+        reply = "You're welcome! Feel free to ask any other questions."
+
     else:
-        reply = "Sorry, I don't have that information yet. Please ask about courses, fees, eligibility or admission."
+        reply = "Sorry, I don't have that information yet. Please ask about departments, courses, fees, eligibility or admission."
 
     return jsonify({"reply": reply})
+
 
 if __name__ == "__main__":
     app.run(debug=True)
