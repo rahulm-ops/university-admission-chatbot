@@ -21,6 +21,20 @@ def chat():
             "Computer Science, Commerce, Mathematics, English and Business Administration. "
             "Please check the official university website for confirmed departments."
         )
+    elif "bca" in user_message:
+        reply = "BCA is an undergraduate course focused on computer applications and programming."
+        
+    elif "bsc" in user_message:
+        reply = "BSC is an undergraduate science course."
+        
+    elif "bcom" in user_message:
+        reply = "BCOM is an undergraduate commerce course."
+
+    elif "mba"  in user_message:
+        reply = "MBA is a postgraduate commerce course."
+
+    elif "course" in user_message:
+        reply = "We offer courses such as BCA,BSC,BCOM,BA and MBA."
 
     elif "course" in user_message:
         reply = "We offer courses such as BCA, BSc, BCom, BA and MBA. Please check the official university website for available programs."
