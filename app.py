@@ -15,7 +15,7 @@ def chat():
     if any(word in user_message for word in ["hello", "hi", "hey"]):
         reply = "Hello! Welcome to University Admission Chatbot. How can I help you?"
 
-    elif "department" in user_message:
+    elif "department" in user_message or "departments"in user_message:
         reply = (
             "Our university has departments such as Computer Applications, "
             "Computer Science, Commerce, Mathematics, English and Business Administration. "
