@@ -12,7 +12,7 @@ def home():
 def chat():
     user_message = request.json["message"].lower().strip()
 
-    if any(word in user_message for word in ["hello", "hi", "hey"]):
+    if any(word in user_message.split()for word in ["hello", "hi", "hey"]):
         reply = "Hello! Welcome to University Admission Chatbot. How can I help you?"
 
     elif "department" in user_message or "departments"in user_message:
@@ -31,7 +31,7 @@ def chat():
     elif "eligibility" in user_message or "qualification" in user_message:
         reply = "For undergraduate courses, students generally need to complete 12th standard. Eligibility may vary by course."
 
-    elif "admission" in user_message:
+    elif "admission" in user_message and "contact" not in user_message:
         reply = "Admissions are based on the university's admission process. Please check the official admission portal for application details."
 
     elif "contact" in user_message or "phone" in user_message:
