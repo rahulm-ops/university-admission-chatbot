@@ -45,15 +45,17 @@ def chat():
     elif "eligibility" in user_message or "qualification" in user_message:
         reply = "For undergraduate courses, students generally need to complete 12th standard. Eligibility may vary by course."
 
-    elif "how to apply" in user_message or "application process" in user_message:
-        reply = "To apply for admission:"
-                "1.Visit the university's official admission portal."
-                "2.Select your preferred course."
-                "3.Fill in the application form."
-                "4.Upload the required documents."
-                "5.Submit the application."
-                "6.Check the application status."
-}
+    elif "how to apply" in user_message or "application process" in user_message or "apply" in user_message:
+        reply = (
+            "To apply for admission:\n"
+            "1. Visit the university's official admission portal.\n"
+            "2. Select your preferred course.\n"
+            "3. Fill in the application form.\n"
+            "4. Upload the required documents.\n"
+            "5. Submit the application.\n"
+            "6. Check your application status."
+        )
+        
     elif "admission" in user_message and "contact" not in user_message:
         reply = "Admissions are based on the university's admission process. Please check the official admission portal for application details."
 
