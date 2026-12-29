@@ -1,6 +1,11 @@
 
 from flask import Flask, render_template, request, jsonify
 
+import os
+from google import genai
+
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
 app = Flask(__name__)
 
 @app.route("/")
