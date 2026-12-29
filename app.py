@@ -71,8 +71,15 @@ def chat():
         reply = "You're welcome! Feel free to ask any other questions."
 
     else:
-        reply = "Sorry, I don't have that information yet. Please ask about departments, courses, fees, eligibility or admission."
-
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=user_message
+        )
+        reply = response.text
+    except Exception as e:
+        reply = "Sorry, AI service is temporarily unavailable. Please try again."
+        
     return jsonify({"reply": reply})
 
 
