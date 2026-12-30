@@ -78,7 +78,8 @@ def chat():
                 )
                 reply = response.text
             except Exception as e:
-                reply = "Sorry, AI service is temporarily unavailable. Please try again."
+              print(f"Gemini API error: {e}")
+              reply = "Sorry, AI service is temporarily unavailable. Please try again."
 
     return jsonify({"reply": reply})
 
