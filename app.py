@@ -71,15 +71,16 @@ def chat():
         reply = "You're welcome! Feel free to ask any other questions."
 
     else:
-            try:
-                response = client.models.generate_content(
-                    model="gemini-3.8-flash",
-                    contents=user_message
-                )
-                reply = response.text
-            except Exception as e:
-              print(f"Gemini API error: {e}")
-              reply = "Sorry, AI service is temporarily unavailable. Please try again."
+       try:
+        response = client.models.generate_content(
+            model="gemini-3.8-flash",
+            contents=user_message
+        )
+        reply = response.text
+
+       except Exception as e:
+          print(f"Gemini API error: {e}")
+          reply = "AI is busy right now. Please try again in a few seconds."
 
     return jsonify({"reply": reply})
 
