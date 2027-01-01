@@ -89,7 +89,7 @@ def chat():
             else:
                 reply = "AI service is busy. Please try again later."
 
-return jsonify({"reply": reply})
+    return jsonify({"reply": reply})
 
 
 if __name__ == "__main__":
