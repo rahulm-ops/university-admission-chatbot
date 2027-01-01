@@ -62,9 +62,6 @@ def chat():
             "6. Check your application status."
         )
         
-    elif "admission" in user_message and "contact" not in user_message:
-        reply = "Admissions are based on the university's admission process. Please check the official admission portal for application details."
-
     elif "contact" in user_message or "phone" in user_message:
         reply = "Please visit the university's official website to find the admission office contact details."
 
