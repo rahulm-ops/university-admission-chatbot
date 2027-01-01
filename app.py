@@ -2,6 +2,7 @@
 from flask import Flask, render_template, request, jsonify
 
 import os
+import time
 from google import genai
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -71,18 +72,24 @@ def chat():
         reply = "You're welcome! Feel free to ask any other questions."
 
     else:
-       try:
-        response = client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=user_message
-        )
-        reply = response.text
+       for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents=user_message
+            )
+            reply = response.text
+            break
 
-       except Exception as e:
-          print(f"Gemini API error: {e}")
-          reply = "AI is busy right now. Please try again in a few seconds."
+        except Exception as e:
+            print(f"Gemini API error: {e}")
 
-    return jsonify({"reply": reply})
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+            else:
+                reply = "AI service is busy. Please try again later."
+
+return jsonify({"reply": reply})
 
 
 if __name__ == "__main__":
