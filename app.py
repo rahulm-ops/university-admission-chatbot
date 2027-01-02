@@ -18,62 +18,54 @@ def home():
 def chat():
     user_message = request.json["message"].lower().strip()
 
-    if any(word in user_message.split()for word in ["hello", "hi", "hey"]):
-        reply = "Hello! Welcome to University Admission Chatbot. How can I help you?"
+   university_info = """
+    University admission information:
 
-    elif "department" in user_message or "departments"in user_message:
-        reply = (
-            "Our university has departments such as Computer Applications, "
-            "Computer Science, Commerce, Mathematics, English and Business Administration. "
-            "Please check the official university website for confirmed departments."
-        )
-    elif "bca" in user_message:
-        reply = "BCA is an undergraduate course focused on computer applications and programming."
-        
-    elif "bsc" in user_message:
-        reply = "BSC is an undergraduate science course."
-        
-    elif "bcom" in user_message:
-        reply = "BCOM is an undergraduate commerce course."
+    Departments include Computer Applications, Computer Science,
+    Commerce, Mathematics, English and Business Administration.
 
-    elif "mba"  in user_message:
-        reply = "MBA is a postgraduate commerce course."
+    Courses include BCA, BSc, BCom, BA and MBA.
 
-    elif "course" in user_message:
-        reply = "We offer courses such as BCA,BSC,BCOM,BA and MBA."
+    BCA is an undergraduate course focused on computer
+    applications and programming.
 
-    elif "course" in user_message:
-        reply = "We offer courses such as BCA, BSc, BCom, BA and MBA. Please check the official university website for available programs."
+    BSc is an undergraduate science course.
+    BCom is an undergraduate commerce course.
+    MBA is a postgraduate management course.
 
-    elif "fee" in user_message or "fees" in user_message:
-        reply = "Course fees vary depending on the program. Please contact the university admission office for exact fee details."
+    Course fees vary depending on the programme.
+    Students should contact the admission office for exact fees.
 
-    elif "eligibility" in user_message or "qualification" in user_message:
-        reply = "For undergraduate courses, students generally need to complete 12th standard. Eligibility may vary by course."
+    Undergraduate courses generally require completion
+    of 12th standard. Eligibility may vary by course.
 
-    elif "how to apply" in user_message or "application process" in user_message or "apply" in user_message:
-        reply = (
-            "To apply for admission:\n"
-            "1. Visit the university's official admission portal.\n"
-            "2. Select your preferred course.\n"
-            "3. Fill in the application form.\n"
-            "4. Upload the required documents.\n"
-            "5. Submit the application.\n"
-            "6. Check your application status."
-        )
-        
-    elif "contact" in user_message or "phone" in user_message:
-        reply = "Please visit the university's official website to find the admission office contact details."
+    Application process:
+    1. Visit the university's official admission portal.
+    2. Select the preferred course.
+    3. Fill in the application form.
+    4. Upload the required documents.
+    5. Submit the application.
+    6. Check the application status.
 
-    elif "thank" in user_message:
-        reply = "You're welcome! Feel free to ask any other questions."
+    For official contact details, visit the university website.
+    """
 
-    else:
-       for attempt in range(3):
+    for attempt in range(3):
         try:
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
-                contents=user_message
+                contents=f"""
+                You are a helpful University Admission Assistant.
+                Use the following university information as reference.
+                Answer the user's question clearly and accurately.
+                Do not invent university-specific facts.
+                If information is unavailable, say so.
+
+                University information:
+                {university_info}
+
+                User question: {user_message}
+                """
             )
             reply = response.text
             break
