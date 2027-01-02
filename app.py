@@ -18,7 +18,7 @@ def home():
 def chat():
     user_message = request.json["message"].lower().strip()
 
-   university_info = """
+    university_info = """
     University admission information:
 
     Departments include Computer Applications, Computer Science,
@@ -26,26 +26,26 @@ def chat():
 
     Courses include BCA, BSc, BCom, BA and MBA.
 
-    BCA is an undergraduate course focused on computer
-    applications and programming.
+    BCA is an undergraduate course focused on computer applications
+    and programming.
 
     BSc is an undergraduate science course.
     BCom is an undergraduate commerce course.
     MBA is a postgraduate management course.
 
     Course fees vary depending on the programme.
-    Students should contact the admission office for exact fees.
+    Contact the admission office for exact fees.
 
-    Undergraduate courses generally require completion
-    of 12th standard. Eligibility may vary by course.
+    Undergraduate courses generally require completion of 12th standard.
+    Eligibility may vary by course.
 
     Application process:
-    1. Visit the university's official admission portal.
+    1. Visit the university admission portal.
     2. Select the preferred course.
     3. Fill in the application form.
-    4. Upload the required documents.
+    4. Upload required documents.
     5. Submit the application.
-    6. Check the application status.
+    6. Check application status.
 
     For official contact details, visit the university website.
     """
@@ -56,15 +56,15 @@ def chat():
                 model="gemini-3.5-flash-lite",
                 contents=f"""
                 You are a helpful University Admission Assistant.
-                Use the following university information as reference.
-                Answer the user's question clearly and accurately.
+                Use the university information below as reference.
+                Answer the user's question clearly.
                 Do not invent university-specific facts.
                 If information is unavailable, say so.
 
-                University information:
+                University Information:
                 {university_info}
 
-                User question: {user_message}
+                User Question: {user_message}
                 """
             )
             reply = response.text
@@ -79,7 +79,6 @@ def chat():
                 reply = "AI service is busy. Please try again later."
 
     return jsonify({"reply": reply})
-
 
 if __name__ == "__main__":
     app.run(debug=True)
