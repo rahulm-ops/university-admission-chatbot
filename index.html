@@ -63,6 +63,7 @@
             border-radius: 12px;
             max-width: 85%;
             line-height: 1.5;
+            white-space: pre-wrap;
         }
 
         .bot {
@@ -80,12 +81,13 @@
         .input-area {
             display: flex;
             padding: 15px;
-            gap: 10px;
+            gap: 8px;
             background: white;
         }
 
         input {
             flex: 1;
+            min-width: 0;
             padding: 12px;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -97,91 +99,210 @@
             background: #2563eb;
             color: white;
             border: none;
-            padding: 12px 18px;
+            padding: 12px;
             border-radius: 10px;
             cursor: pointer;
+            font-size: 15px;
         }
 
         button:hover {
             background: #1d4ed8;
+        }
+
+        #micButton {
+            background: #16a34a;
+        }
+
+        #stopButton {
+            background: #dc2626;
+            margin: 0 15px 10px;
+        }
+
+        #voiceStatus {
+            text-align: center;
+            font-size: 12px;
+            color: #475569;
+            padding-bottom: 5px;
         }
     </style>
 </head>
 
 <body>
 
-    <div class="chat-container">
+<div class="chat-container">
 
-        <div class="header">
-            <h2>🎓 University AI Chatbot</h2>
-            <p>Ask anything about university admissions</p>
-        </div>
-
-        <div class="chat-box" id="chatBox">
-            <div class="message bot">
-                Hello! 👋 Welcome to University Admission Chatbot.
-                How can I help you today?
-            </div>
-        </div>
-
-        <div class="input-area">
-            <input type="text" id="userInput"
-                   placeholder="Ask your question...">
-
-            <button onclick="sendMessage()">Send</button>
-        </div>
-
+    <div class="header">
+        <h2>🎓 University AI Chatbot</h2>
+        <p>Ask anything about university admissions</p>
     </div>
 
-    <script>
-        async function sendMessage() {
-            const input = document.getElementById("userInput");
-            const chatBox = document.getElementById("chatBox");
+    <div class="chat-box" id="chatBox">
+        <div class="message bot">
+            Hello! 👋 Welcome to University Admission Chatbot.
+            How can I help you today?
+        </div>
+    </div>
 
-            const message = input.value.trim();
+    <div id="voiceStatus">Voice assistant ready 🎤</div>
 
-            if (message === "") {
-                return;
+    <div class="input-area">
+        <input type="text" id="userInput"
+               placeholder="Ask your question...">
+
+        <button onclick="startListening()" id="micButton"
+                title="Voice input">🎤</button>
+
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <button onclick="stopSpeaking()" id="stopButton">
+        ⏹ Stop Voice
+    </button>
+
+</div>
+
+<script>
+
+    const input = document.getElementById("userInput");
+    const chatBox = document.getElementById("chatBox");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    // Voice Input
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    let recognition = null;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onresult = function(event) {
+            input.value = event.results[0][0].transcript;
+            voiceStatus.textContent = "Voice captured! Press Send.";
+        };
+
+        recognition.onerror = function(event) {
+            voiceStatus.textContent =
+                "Voice error: " + event.error;
+        };
+
+        recognition.onend = function() {
+            if (voiceStatus.textContent === "Listening...") {
+                voiceStatus.textContent = "Voice assistant ready 🎤";
             }
+        };
+    }
 
-            chatBox.innerHTML +=
-                `<div class="message user"></div>`;
-
-            chatBox.lastElementChild.textContent = message;
-
-            input.value = "";
-
-            try {
-                const response = await fetch("/chat", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ message: message })
-                });
-
-                const data = await response.json();
-
-                chatBox.innerHTML +=
-                    `<div class="message bot"></div>`;
-
-                chatBox.lastElementChild.textContent = data.reply;
-
-            } catch (error) {
-                chatBox.innerHTML +=
-                    `<div class="message bot">Please try again.</div>`;
-            }
-
-            chatBox.scrollTop = chatBox.scrollHeight;
+    function startListening() {
+        if (!recognition) {
+            voiceStatus.textContent =
+                "Voice input is not supported in this browser.";
+            return;
         }
 
-        document.getElementById("userInput")
-            .addEventListener("keypress", function(event) {
-                if (event.key === "Enter") {
-                    sendMessage();
-                }
+        stopSpeaking();
+
+        try {
+            voiceStatus.textContent = "Listening...";
+            recognition.start();
+        } catch (error) {
+            voiceStatus.textContent =
+                "Microphone is already active. Please try again.";
+        }
+    }
+
+    // Voice Output
+    function speakMessage(text) {
+        if (!("speechSynthesis" in window)) {
+            voiceStatus.textContent =
+                "Voice output is not supported.";
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "en-IN";
+        speech.rate = 1;
+        speech.pitch = 1;
+
+        speech.onend = function() {
+            voiceStatus.textContent = "Voice assistant ready 🎤";
+        };
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    function stopSpeaking() {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        voiceStatus.textContent = "Voice stopped.";
+    }
+
+    // Send Message
+    async function sendMessage() {
+        const message = input.value.trim();
+
+        if (message === "") {
+            return;
+        }
+
+        stopSpeaking();
+
+        chatBox.innerHTML +=
+            `<div class="message user"></div>`;
+
+        chatBox.lastElementChild.textContent = message;
+        input.value = "";
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: message })
             });
-    </script>
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+
+            chatBox.innerHTML +=
+                `<div class="message bot"></div>`;
+
+            chatBox.lastElementChild.textContent = data.reply;
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Automatically speak Gemini answer
+            speakMessage(data.reply);
+
+        } catch (error) {
+            chatBox.innerHTML +=
+                `<div class="message bot">Please try again.</div>`;
+
+            voiceStatus.textContent = "Unable to get a response.";
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    input.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+</script>
 
 </body>
 </html>
